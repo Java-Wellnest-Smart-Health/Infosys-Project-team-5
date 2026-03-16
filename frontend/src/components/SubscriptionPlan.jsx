@@ -9,7 +9,7 @@ export default function SubscriptionPlan() {
     const plans = [
         {
             name: 'BASIC',
-            price: '$9.99',
+            price: '₹99',
             period: '/month',
             icon: <Zap size={24} />,
             color: 'blue',
@@ -17,7 +17,7 @@ export default function SubscriptionPlan() {
         },
         {
             name: 'PREMIUM',
-            price: '$19.99',
+            price: '₹199',
             period: '/month',
             icon: <Star size={24} />,
             color: 'orange',
@@ -25,7 +25,7 @@ export default function SubscriptionPlan() {
         },
         {
             name: 'PRO',
-            price: '$29.99',
+            price: '₹299',
             period: '/month',
             icon: <Award size={24} />,
             color: 'purple',

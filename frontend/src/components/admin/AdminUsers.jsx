@@ -90,6 +90,7 @@ export default function AdminUsers() {
                                 <tr className="bg-gray-50 text-gray-500 text-sm uppercase tracking-wider">
                                     <th className="px-6 py-4 font-semibold">User</th>
                                     <th className="px-6 py-4 font-semibold">Role</th>
+                                    <th className="px-6 py-4 font-semibold">Phone</th>
                                     <th className="px-6 py-4 font-semibold">Status</th>
                                     <th className="px-6 py-4 font-semibold text-right">Actions</th>
                                 </tr>
@@ -97,14 +98,14 @@ export default function AdminUsers() {
                             <tbody className="divide-y divide-gray-100">
                                 {loading ? (
                                     <tr>
-                                        <td colSpan="4" className="text-center py-8 text-gray-500">
+                                        <td colSpan="5" className="text-center py-8 text-gray-500">
                                             <Loader2 className="animate-spin mx-auto mb-2" />
                                             Loading users...
                                         </td>
                                     </tr>
                                 ) : filteredUsers.length === 0 ? (
                                     <tr>
-                                        <td colSpan="4" className="text-center py-8 text-gray-500">No users found.</td>
+                                        <td colSpan="5" className="text-center py-8 text-gray-500">No users found.</td>
                                     </tr>
                                 ) : (
                                     filteredUsers.map(u => (
@@ -120,6 +121,9 @@ export default function AdminUsers() {
                                                     }`}>
                                                     {u.role}
                                                 </span>
+                                            </td>
+                                            <td className="px-6 py-4">
+                                                <div className="text-sm text-gray-900 font-medium">{u.phoneNumber || '--'}</div>
                                             </td>
                                             <td className="px-6 py-4">
                                                 <span className={`px-2 py-1 text-xs font-bold rounded-lg flex items-center gap-1 w-max ${typeof u.isEnabled === 'undefined' || u.isEnabled ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'

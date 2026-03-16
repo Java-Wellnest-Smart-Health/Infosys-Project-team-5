@@ -12,7 +12,7 @@ export default function ActivityHistory() {
     useEffect(() => {
         const fetchActivities = async () => {
             try {
-                const res = await api.get('/activities/my-activities');
+                const res = await api.get('/activities');
                 setActivities(res.data);
             } catch (err) {
                 console.error("Failed to fetch activities", err);

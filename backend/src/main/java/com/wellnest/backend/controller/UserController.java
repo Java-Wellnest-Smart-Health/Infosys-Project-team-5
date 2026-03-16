@@ -172,75 +172,137 @@ public class UserController {
         Integer age = user.getAge();
         boolean isOlder = age != null && age > 50;
 
-        List<Map<String, String>> dietPlan;
+        List<Map<String, Object>> weeklyDietPlan = new java.util.ArrayList<>();
         String fitnessGoal;
         List<String> dailyTasks;
+        String compulsoryWater;
+        String compulsorySleep;
+
+        String[] days = { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" };
 
         if (bmi < 18.5) {
             // Weight Gain Diet
             fitnessGoal = "Muscle & Weight Gain";
+            compulsoryWater = "2.5 - 3 Liters";
+            compulsorySleep = "8 - 9 Hours";
             dailyTasks = List.of(
                     "Complete a 45-minute strength training routine.",
                     "Consume a calorie surplus (approx +300-500 kcal).",
                     "Ensure at least 1.6g of protein per kg of body weight.",
                     "Drink 2.5-3 liters of water.");
-            dietPlan = List.of(
-                    Map.of("meal", "Breakfast", "food", isOlder
-                            ? "Oatmeal with nuts, whole milk, 2 boiled eggs, and calcium-fortified juice. (450 kcal)"
-                            : "Oatmeal with nuts, whole milk, and 2 boiled eggs. (450 kcal)"),
-                    Map.of("meal", "Lunch", "food",
-                            isOlder ? "Brown rice, baked fish (high omega-3), and avocado salad. (600 kcal)"
-                                    : "Brown rice, grilled chicken breast, and avocado salad. (600 kcal)"),
-                    Map.of("meal", "Snack", "food",
-                            "Peanut butter sandwich with banana and Greek yogurt for bone health. (350 kcal)"),
-                    Map.of("meal", "Dinner", "food",
-                            isOlder ? "Salmon (excellent for joints), quinoa, and roasted sweet potatoes. (550 kcal)"
-                                    : "Salmon, quinoa, and roasted sweet potatoes. (550 kcal)"));
+
+            for (int i = 0; i < 7; i++) {
+                List<Map<String, String>> meals;
+                if (i % 2 == 0) {
+                    meals = List.of(
+                            Map.of("meal", "Breakfast", "food", isOlder
+                                    ? "Oatmeal with nuts, whole milk, 2 boiled eggs, and calcium-fortified juice. (450 kcal)"
+                                    : "Oatmeal with nuts, whole milk, and 2 boiled eggs. (450 kcal)"),
+                            Map.of("meal", "Lunch", "food",
+                                    isOlder ? "Brown rice, baked fish (high omega-3), and avocado salad. (600 kcal)"
+                                            : "Brown rice, grilled chicken breast, and avocado salad. (600 kcal)"),
+                            Map.of("meal", "Snack", "food",
+                                    "Peanut butter sandwich with banana and Greek yogurt. (350 kcal)"),
+                            Map.of("meal", "Dinner", "food",
+                                    isOlder ? "Salmon (excellent for joints), quinoa, and roasted sweet potatoes. (550 kcal)"
+                                            : "Salmon, quinoa, and roasted sweet potatoes. (550 kcal)"));
+                } else {
+                    meals = List.of(
+                            Map.of("meal", "Breakfast", "food",
+                                    "3 scrambled eggs, 2 slices whole-wheat toast, avocado. (500 kcal)"),
+                            Map.of("meal", "Lunch", "food",
+                                    "Whole wheat pasta with lean ground turkey and marinara sauce. (650 kcal)"),
+                            Map.of("meal", "Snack", "food",
+                                    "Protein shake with whole milk and a handful of almonds. (400 kcal)"),
+                            Map.of("meal", "Dinner", "food",
+                                    "Steak or Chicken Thighs, baked potato, and steamed asparagus. (600 kcal)"));
+                }
+                weeklyDietPlan.add(Map.of("day", days[i], "meals", meals));
+            }
         } else if (bmi >= 18.5 && bmi < 24.9) {
             // Maintenance Diet
             fitnessGoal = "Weight Maintenance & Toning";
+            compulsoryWater = "2 - 2.5 Liters";
+            compulsorySleep = "7 - 8 Hours";
             dailyTasks = List.of(
                     "Aim for 10,000 steps today.",
                     "Engage in 30 minutes of moderate cardio or flexibility training.",
                     "Maintain your baseline daily caloric intake.",
                     "Drink at least 2 liters of water.");
-            dietPlan = List.of(
-                    Map.of("meal", "Breakfast", "food", isOlder
-                            ? "Calcium-rich Greek yogurt with berries and a slice of whole-grain toast. (300 kcal)"
-                            : "Greek yogurt with berries and a slice of whole-grain toast. (300 kcal)"),
-                    Map.of("meal", "Lunch", "food", "Quinoa salad with mixed veggies and grilled turkey. (450 kcal)"),
-                    Map.of("meal", "Snack", "food", "A handful of almonds/walnuts and an apple. (200 kcal)"),
-                    Map.of("meal", "Dinner", "food", isOlder
-                            ? "Grilled chicken, steamed broccoli (for vitamin K), and a small portion of brown rice. (400 kcal)"
-                            : "Grilled chicken, steamed broccoli, and a small portion of brown rice. (400 kcal)"));
+
+            for (int i = 0; i < 7; i++) {
+                List<Map<String, String>> meals;
+                if (i % 2 == 0) {
+                    meals = List.of(
+                            Map.of("meal", "Breakfast", "food", isOlder
+                                    ? "Calcium-rich Greek yogurt with berries and a slice of whole-grain toast. (300 kcal)"
+                                    : "Greek yogurt with berries and a slice of whole-grain toast. (300 kcal)"),
+                            Map.of("meal", "Lunch", "food",
+                                    "Quinoa salad with mixed veggies and grilled turkey. (450 kcal)"),
+                            Map.of("meal", "Snack", "food", "A handful of almonds/walnuts and an apple. (200 kcal)"),
+                            Map.of("meal", "Dinner", "food", isOlder
+                                    ? "Grilled chicken, steamed broccoli (for vitamin K), and a small portion of brown rice. (400 kcal)"
+                                    : "Grilled chicken, steamed broccoli, and a small portion of brown rice. (400 kcal)"));
+                } else {
+                    meals = List.of(
+                            Map.of("meal", "Breakfast", "food",
+                                    "Smoothie bowl with spinach, banana, and protein powder. (320 kcal)"),
+                            Map.of("meal", "Lunch", "food",
+                                    "Whole wheat wrap with grilled chicken, lettuce, tomato, and hummus. (400 kcal)"),
+                            Map.of("meal", "Snack", "food", "Cottage cheese with pineapple slices. (180 kcal)"),
+                            Map.of("meal", "Dinner", "food",
+                                    "Baked salmon, asparagus, and a side salad with vinaigrette. (450 kcal)"));
+                }
+                weeklyDietPlan.add(Map.of("day", days[i], "meals", meals));
+            }
         } else {
             // Weight Loss Diet
             fitnessGoal = "Healthy Weight Loss";
+            compulsoryWater = "3 - 4 Liters";
+            compulsorySleep = "7 - 8 Hours";
             dailyTasks = List.of(
                     "Aim for 12,000 steps today.",
                     "Complete 45 minutes of HIIT or brisk walking.",
                     "Maintain a safe calorie deficit (approx -300-500 kcal).",
                     "Drink 3-4 liters of water to aid metabolism.");
-            dietPlan = List.of(
-                    Map.of("meal", "Breakfast", "food",
-                            "Scrambled egg whites with spinach and green tea. Add a calcium supplement if needed. (200 kcal)"),
-                    Map.of("meal", "Lunch", "food",
-                            "Large green salad with grilled chicken breast and light olive oil vinaigrette. (350 kcal)"),
-                    Map.of("meal", "Snack", "food",
-                            "Carrot sticks with 2 tablespoons of hummus and a small apple. (100 kcal)"),
-                    Map.of("meal", "Dinner", "food",
-                            isOlder ? "Baked white fish with roasted asparagus and a side of leafy greens. (250 kcal)"
-                                    : "Baked white fish with roasted asparagus. (250 kcal)"));
+
+            for (int i = 0; i < 7; i++) {
+                List<Map<String, String>> meals;
+                if (i % 2 == 0) {
+                    meals = List.of(
+                            Map.of("meal", "Breakfast", "food",
+                                    "Scrambled egg whites with spinach and green tea. Add a calcium supplement if needed. (200 kcal)"),
+                            Map.of("meal", "Lunch", "food",
+                                    "Large green salad with grilled chicken breast and light olive oil vinaigrette. (350 kcal)"),
+                            Map.of("meal", "Snack", "food",
+                                    "Carrot sticks with 2 tablespoons of hummus and a small apple. (100 kcal)"),
+                            Map.of("meal", "Dinner", "food",
+                                    isOlder ? "Baked white fish with roasted asparagus and a side of leafy greens. (250 kcal)"
+                                            : "Baked white fish with roasted asparagus. (250 kcal)"));
+                } else {
+                    meals = List.of(
+                            Map.of("meal", "Breakfast", "food",
+                                    "Oatmeal (1/2 cup) with blueberries and black coffee/tea. (220 kcal)"),
+                            Map.of("meal", "Lunch", "food", "Lentil soup with a side of mixed greens. (300 kcal)"),
+                            Map.of("meal", "Snack", "food", "1 cup of cucumber slices with lime juice. (50 kcal)"),
+                            Map.of("meal", "Dinner", "food",
+                                    "Grilled tofu or chicken breast with steamed broccoli and zucchini. (280 kcal)"));
+                }
+                weeklyDietPlan.add(Map.of("day", days[i], "meals", meals));
+            }
         }
 
         // Return the diet wrapped with a nice meta message
-        return ResponseEntity.ok(Map.of(
-                "fitnessGoal", fitnessGoal,
-                "dailyTasks", dailyTasks,
-                "message",
-                isOlder ? "Your diet plan has been tailored for your BMI with added emphasis on bone and joint health for your age group."
-                        : "Your customized diet plan based on your BMI.",
-                "age", age != null ? age.toString() : "Not provided",
-                "schedule", dietPlan));
+        Map<String, Object> response = new HashMap<>();
+        response.put("fitnessGoal", fitnessGoal);
+        response.put("dailyTasks", dailyTasks);
+        response.put("compulsoryWater", compulsoryWater);
+        response.put("compulsorySleep", compulsorySleep);
+        response.put("message", isOlder
+                ? "Your 7-day diet plan has been tailored for your BMI with added emphasis on bone and joint health for your age group."
+                : "Your customized 7-day diet plan based on your BMI.");
+        response.put("age", age != null ? age.toString() : "Not provided");
+        response.put("weeklySchedule", weeklyDietPlan); // Changed key here
+        return ResponseEntity.ok(response);
     }
 }

@@ -2,7 +2,7 @@ import React, { useState, useContext, useEffect } from 'react';
 import { AuthContext } from '../services/AuthContext';
 import api from '../services/api';
 import { useNavigate } from 'react-router-dom';
-import { Activity, User as UserIcon, LogOut, Dumbbell, CalendarDays, Award, ChevronRight, PhoneCall, History } from 'lucide-react';
+import { Activity, User as UserIcon, LogOut, Dumbbell, CalendarDays, Award, ChevronRight, PhoneCall, History, Droplets, BookOpen } from 'lucide-react';
 import UserActivities from '../components/UserActivities';
 import UserProfile from '../components/UserProfile';
 import SubscriptionPlan from '../components/SubscriptionPlan';
@@ -11,19 +11,24 @@ import AdminUsers from '../components/admin/AdminUsers';
 import TrainerClients from '../components/TrainerClients';
 import ChatBox from '../components/ChatBox';
 import ActivityHistory from '../components/ActivityHistory';
-import TrainersList from '../components/TrainersList'; export default function Dashboard() {
+import TrainersList from '../components/TrainersList';
+import TrainerProfile from '../components/TrainerProfile';
+import HealthBlog from '../components/HealthBlog';
+
+export default function Dashboard() {
     const { user, logout } = useContext(AuthContext);
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('activities');
     const [needsBmiSetup, setNeedsBmiSetup] = useState(false);
     const [myTrainer, setMyTrainer] = useState(null);
     const [globalUnreadCount, setGlobalUnreadCount] = useState(0);
+    const [needsWaterReminder, setNeedsWaterReminder] = useState(false);
 
     const checkBmiStatus = async () => {
         if (user?.role === 'USER' || user?.role === 'ROLE_USER') {
             try {
                 const res = await api.get('/user/profile');
-                if (!res.data.bmi || !res.data.heightCm || !res.data.weightKg || !res.data.firstName || !res.data.age) {
+                if (!res.data || !res.data.bmi || !res.data.heightCm || !res.data.weightKg || !res.data.firstName || !res.data.age) {
                     setNeedsBmiSetup(true);
                     if (activeTab !== 'profile') setActiveTab('profile'); // Force to profile tab if not already there
                 } else {
@@ -60,10 +65,26 @@ import TrainersList from '../components/TrainersList'; export default function D
         }
     };
 
+    const checkWaterStatus = async () => {
+        if (user?.role === 'USER' || user?.role === 'ROLE_USER') {
+            try {
+                const res = await api.get('/metrics/today');
+                if ((res.data?.waterLiters || 0) < 1.0) {
+                    setNeedsWaterReminder(true);
+                } else {
+                    setNeedsWaterReminder(false);
+                }
+            } catch (err) {
+                console.error("Failed to check water status");
+            }
+        }
+    };
+
     useEffect(() => {
         checkBmiStatus();
         fetchMyTrainer();
         fetchUnreadCount();
+        checkWaterStatus();
 
         const unreadInterval = setInterval(fetchUnreadCount, 5000);
         return () => clearInterval(unreadInterval);
@@ -94,12 +115,13 @@ import TrainersList from '../components/TrainersList'; export default function D
                 { id: 'profile', label: 'Profile Setup', icon: <UserIcon size={20} /> },
                 { id: 'subscription', label: 'Subscription Plan', icon: <Award size={20} /> },
                 { id: 'trainers', label: 'View Trainers', icon: <CalendarDays size={20} /> },
+                { id: 'health-blog', label: 'Health Journal', icon: <BookOpen size={20} /> },
                 ...(myTrainer ? [{ id: 'messages', label: 'Chat with Trainer', icon: <PhoneCall size={20} />, badge: globalUnreadCount }] : [])
             ];
     useEffect(() => {
         if (isAdmin && (activeTab === 'activities' || activeTab === 'profile' || activeTab === 'subscription')) {
             setActiveTab('admin-dashboard');
-        } else if (isTrainer && (activeTab === 'subscription' || activeTab === 'trainers')) {
+        } else if (isTrainer && activeTab === 'trainers') {
             setActiveTab('profile');
         }
     }, [user, isAdmin, isTrainer]);
@@ -220,14 +242,25 @@ import TrainersList from '../components/TrainersList'; export default function D
                     </div>
                 )}
 
+                {needsWaterReminder && activeTab === 'activities' && !isTrainer && !isAdmin && (
+                    <div className="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 m-8 mb-0 rounded transition-colors shadow-sm" role="alert">
+                        <div className="flex items-center gap-2 mb-1">
+                            <Droplets size={18} className="text-blue-600" />
+                            <p className="font-bold">Water Reminder</p>
+                        </div>
+                        <p>Don't forget to stay hydrated! You haven't logged at least 1 liter of water today. Please drink water and record it in your daily log.</p>
+                    </div>
+                )}
+
                 <div className="p-8 max-w-5xl mx-auto">
-                    {activeTab === 'activities' && !isTrainer && <UserActivities />}
+                    {activeTab === 'activities' && !isTrainer && <UserActivities onMetricUpdate={checkWaterStatus} />}
                     {activeTab === 'activities' && isTrainer && <TrainerClients />}
                     {activeTab === 'profile' && !isTrainer && !isAdmin && <UserProfile onProfileUpdate={checkBmiStatus} />}
                     {activeTab === 'profile' && isTrainer && <TrainerProfile />}
                     {activeTab === 'subscription' && <SubscriptionPlan />}
                     {activeTab === 'trainers' && <TrainersList />}
                     {activeTab === 'history' && !isTrainer && !isAdmin && <ActivityHistory />}
+                    {activeTab === 'health-blog' && !isTrainer && !isAdmin && <HealthBlog />}
                     {activeTab === 'messages' && myTrainer && (
                         <div className="space-y-6">
                             <ChatBox

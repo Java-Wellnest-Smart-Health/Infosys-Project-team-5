@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
-import { User, Activity, Edit2, Check, Scale, Ruler, Sparkles, AlertCircle, Utensils } from 'lucide-react';
+import { User, Activity, Edit2, Check, Scale, Ruler, Sparkles, AlertCircle, Utensils, Droplets, Moon } from 'lucide-react';
 
 export default function UserProfile({ onProfileUpdate }) {
     const [profile, setProfile] = useState(null);
-    const [diet, setDiet] = useState(null);
     const [loading, setLoading] = useState(true);
     const [editing, setEditing] = useState(false);
     const [successMessage, setSuccessMessage] = useState('');
@@ -34,10 +33,6 @@ export default function UserProfile({ onProfileUpdate }) {
                 weightKg: res.data.weightKg || ''
             });
 
-            if (res.data.bmi && res.data.age) {
-                const dietRes = await api.get('/user/diet');
-                setDiet(dietRes.data);
-            }
         } catch (err) {
             console.error(err);
         } finally {
@@ -111,11 +106,11 @@ export default function UserProfile({ onProfileUpdate }) {
 
     // Calculate BMI Category visually
     const getBmiCategory = (bmi) => {
-        if (!bmi) return { label: 'Not calculated', color: 'gray' };
-        if (bmi < 18.5) return { label: 'Underweight', color: 'blue' };
-        if (bmi >= 18.5 && bmi < 24.9) return { label: 'Normal weight', color: 'green' };
-        if (bmi >= 25 && bmi < 29.9) return { label: 'Overweight', color: 'orange' };
-        return { label: 'Obese', color: 'red' };
+        if (!bmi) return { label: 'Not calculated', color: 'gray', guidance: 'Please enter your height and weight in the metrics below to calculate your BMI.' };
+        if (bmi < 18.5) return { label: 'Underweight', color: 'blue', guidance: 'Focus on a nutrient-rich, calorie-surplus diet to achieve a healthy weight and build muscle.' };
+        if (bmi >= 18.5 && bmi < 24.9) return { label: 'Normal weight', color: 'green', guidance: 'Excellent! You are in a healthy weight range. Maintain your balanced diet and regular activity.' };
+        if (bmi >= 25 && bmi < 29.9) return { label: 'Overweight', color: 'orange', guidance: 'Consider a slight calorie deficit and regular cardiovascular exercise to reach a healthier weight.' };
+        return { label: 'Obese', color: 'red', guidance: 'Prioritize a structured weight-loss plan and consult your trainer for a dedicated fitness approach.' };
     };
 
     const bmiData = getBmiCategory(profile?.bmi);
@@ -145,7 +140,7 @@ export default function UserProfile({ onProfileUpdate }) {
                         <div className="bg-gray-50 p-6 rounded-2xl border border-gray-100 flex flex-col md:flex-row gap-6 md:items-center justify-between">
                             <div className="flex-1">
                                 <p className="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-1">Current BMI</p>
-                                <div className="flex items-end gap-3">
+                                <div className="flex items-end gap-3 mb-2">
                                     <h3 className="text-4xl font-black text-gray-900 leading-none">
                                         {profile?.bmi || '--'}
                                     </h3>
@@ -159,6 +154,9 @@ export default function UserProfile({ onProfileUpdate }) {
                                         </span>
                                     )}
                                 </div>
+                                <p className="text-xs text-gray-500 font-medium max-w-[280px] leading-relaxed">
+                                    {bmiData.guidance}
+                                </p>
                             </div>
 
                             <div className="hidden md:block w-px h-16 bg-gray-200"></div>
@@ -335,47 +333,6 @@ export default function UserProfile({ onProfileUpdate }) {
                     </p>
                 )}
             </div>
-
-            {diet && (
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-3xl p-8 border border-green-100 shadow-sm mt-8 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-48 h-48 bg-white/40 rounded-full blur-3xl -mr-10 -mt-10"></div>
-                    <div className="flex items-center gap-3 mb-4 relative z-10">
-                        <div className="p-3 bg-green-100 text-green-700 rounded-xl">
-                            <Utensils size={24} />
-                        </div>
-                        <div>
-                            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-3">
-                                Personalized Diet Plan
-                                <span className="text-xs px-2.5 py-1 bg-green-200 text-green-800 rounded-lg uppercase tracking-wider font-bold shadow-sm">Goal: {diet.fitnessGoal || 'Maintenance'}</span>
-                            </h3>
-                            <p className="text-sm text-green-800 mt-1">{diet.message}</p>
-                        </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 relative z-10">
-                        {diet.schedule?.map((item, idx) => (
-                            <div key={idx} className="bg-white/70 backdrop-blur-sm border border-green-200/50 p-4 rounded-2xl">
-                                <h4 className="text-xs font-bold uppercase tracking-wider text-green-800 mb-2">{item.meal}</h4>
-                                <p className="text-gray-700 font-medium">{item.food}</p>
-                            </div>
-                        ))}
-                    </div>
-
-                    {diet.dailyTasks?.length > 0 && (
-                        <div className="mt-8 relative z-10">
-                            <h4 className="text-sm font-bold uppercase tracking-wider text-green-900 mb-4 opacity-80">Recommended Daily Routine</h4>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                {diet.dailyTasks.map((task, idx) => (
-                                    <div key={idx} className="flex items-center gap-3 bg-white/50 border border-green-200/50 p-3 rounded-xl shadow-sm backdrop-blur-sm transition hover:bg-white/80">
-                                        <div className="p-1.5 bg-green-200 rounded text-green-700"><Check size={14} /></div>
-                                        <span className="text-sm font-medium text-gray-800">{task}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            )}
         </div>
     );
 }

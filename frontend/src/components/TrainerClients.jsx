@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
+import { AuthContext } from '../services/AuthContext';
 import api from '../services/api';
 import { Users, Activity, ChevronRight, User, MessageCircle, X } from 'lucide-react';
 import ChatBox from './ChatBox';
 
 export default function TrainerClients() {
+    const { user } = useContext(AuthContext);
     const [clients, setClients] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedClient, setSelectedClient] = useState(null);
@@ -162,7 +164,7 @@ export default function TrainerClients() {
 
                             {showChat ? (
                                 <ChatBox
-                                    currentUser={JSON.parse(localStorage.getItem('user'))}
+                                    currentUser={user}
                                     chatPartnerId={selectedClient.id}
                                     chatPartnerName={selectedClient.firstName ? `${selectedClient.firstName} ${selectedClient.lastName || ''}` : selectedClient.username}
                                 />

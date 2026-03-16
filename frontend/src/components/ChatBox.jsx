@@ -13,6 +13,13 @@ export default function ChatBox({ currentUser, chatPartnerId, chatPartnerName })
         try {
             const res = await api.get(`/messages/${chatPartnerId}`);
             setMessages(res.data);
+
+            // Mark messages as read since we are viewing this chat
+            try {
+                await api.put(`/messages/read/${chatPartnerId}`);
+            } catch (readErr) {
+                console.error("Failed to mark messages as read", readErr);
+            }
         } catch (err) {
             console.error("Failed to fetch messages", err);
         } finally {
@@ -86,8 +93,8 @@ export default function ChatBox({ currentUser, chatPartnerId, chatPartnerName })
                         return (
                             <div key={idx} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
                                 <div className={`max-w-[70%] rounded-2xl px-5 py-3 shadow-sm ${isMe
-                                        ? 'bg-primary text-white rounded-br-sm'
-                                        : 'bg-white border border-gray-100 text-gray-800 rounded-bl-sm'
+                                    ? 'bg-primary text-white rounded-br-sm'
+                                    : 'bg-white border border-gray-100 text-gray-800 rounded-bl-sm'
                                     }`}>
                                     <p className="text-sm">{msg.content}</p>
                                     <span className={`text-[10px] mt-1 block ${isMe ? 'text-primary-100' : 'text-gray-400'}`}>
